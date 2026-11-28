@@ -91,6 +91,10 @@ body{font-size:16px} header{padding:16px;gap:8px} main{padding:12px} .workspace{
 .choices{flex-wrap:wrap}.toolbar{gap:8px}.toolbar button{flex:1 1 auto}button{min-height:44px}button.mini{font-size:13px;min-height:44px}
 input:not([type=radio]):not([type=checkbox]),select,textarea{font-size:16px;min-height:44px;min-width:0}label.field{min-width:0}label.field>span{font-size:14px}.infection-list{grid-template-columns:minmax(0,1fr)}.infection-list label{min-height:44px;font-size:14px}.muted{font-size:14px}#notice{position:static} .report-context{overflow-wrap:anywhere}
 }
+
+@media screen and (max-width:900px), screen and (pointer:coarse){
+html{width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{font-size:16px;line-height:1.55;max-width:100%;}main{width:100%;min-width:0;padding:10px}.workspace{grid-template-columns:minmax(0,1fr)}.panel,form,fieldset{min-width:0;max-width:100%}.workspace>.panel:last-child{grid-column:auto}.toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar button{white-space:normal;min-width:0;font-size:14px}header{padding:14px}header small{font-size:13px}h3{font-size:14px}h4,.cluster{font-size:13px}label.field>span,.infection-list label,.question,.decoder-box,.report-context{font-size:15px} .muted,.option-muted-hint,#gateConflict,.progressline{font-size:14px}input[type=checkbox],input[type=radio]{width:20px;height:20px;flex-shrink:0} .question .choices input{width:1px;height:1px} .choices>label{min-height:44px;display:flex;align-items:center;gap:6px}button{min-height:46px;font-size:15px;white-space:normal}textarea{min-height:120px} .redflag-tools{flex-wrap:wrap;gap:8px}.redflag-tools>div{flex-wrap:wrap;min-width:0}.redflag-tools button{flex:1 1 120px} .mobile-fields{grid-template-columns: minmax(0,1fr) !important}footer{font-size:13px} .signal strong{font-size:23px}
+}
 </style>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#123748">
@@ -185,7 +189,7 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{font-size:16px;min-
                 <option disabled value="patient_derived">Patient-derived (not enabled)</option>
               </select>
             </label>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="mobile-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
               <label class="field">
                 <span>Age group</span>
                 <select id="age" required>
@@ -326,12 +330,12 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{font-size:16px;min-
               </select>
             </label>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="mobile-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
               <label class="field"><span>Organ systems involved</span><select id="systems" required></select></label>
               <label class="field"><span>Healthcare professionals consulted</span><select id="hcp" required></select></label>
             </div>
 
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+            <div class="redflag-tools" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
               <h4 style="margin:0">Rare-disease red flags</h4>
               <div style="display:flex;gap:6px"><button class="mini" id="applyDecodedHints" type="button" disabled>Review suggested findings</button><button class="mini" id="fillRemainingNo" type="button">Mark unanswered as Unknown</button><button class="mini" id="clearAnswers" type="button">Clear responses</button></div>
             </div>
