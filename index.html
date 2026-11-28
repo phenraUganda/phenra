@@ -140,11 +140,11 @@ html{width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{font-si
     <h2>Professional profile</h2>
     <form id="profileForm">
       <label class="field"><span>Country of practice</span><input autocomplete="country-name" id="country" maxlength="100" minlength="2" required/></label>
-      <label class="field"><span>Profession / professional designation</span><input autocomplete="organization-title" id="designation" maxlength="100" minlength="2" required/></label>
+      <label class="field"><span>Profession / professional designation</span><input autocomplete="organization-title" id="designation" maxlength="100" placeholder="Enter your profession" required/></label>
       <hr/>
       <h3>Research participation</h3>
       <p id="profileConsentStatus" class="muted">Research participation is not currently open. You may register to access the clinical demonstration.</p>
-      <div id="profileConsentArea">
+      <div id="profileConsentArea" hidden>
         <p id="profileConsentText" style="white-space:pre-wrap"></p>
         <label style="display:flex;align-items:flex-start;gap:8px"><input id="profileConsentCheck" type="checkbox" disabled/> <span>I have read the participant information and voluntarily agree to participate in this research.</span></label>
         <p class="muted">Participation is optional. You may continue without consenting.</p>
@@ -722,7 +722,7 @@ async function route(){
   session=data.user;show('logout');$('identity').textContent='Clinical research · v0.4';
   const p=await db.from('clinician_profiles').select('clinician_id').eq('clinician_id',session.id).maybeSingle();
   if(p.error)throw p.error;
-  if(!p.data){show('profileConsentArea');$('profileConsentCheck').checked=false;$('profileConsentCheck').disabled=!(CONSENT_VERSION&&CONSENT_TEXT);$('profileConsentText').textContent=CONSENT_TEXT||'Approved participant information is not yet available. Consent cannot be recorded at this time.';if(CONSENT_VERSION&&CONSENT_TEXT)$('profileConsentStatus').textContent='Please review the participant information below.';page('profile');return}
+  if(!p.data){show('profileConsentArea',Boolean(CONSENT_VERSION&&CONSENT_TEXT));$('profileConsentCheck').checked=false;$('profileConsentCheck').disabled=!(CONSENT_VERSION&&CONSENT_TEXT);$('profileConsentText').textContent=CONSENT_TEXT||'Approved participant information is not yet available. Consent cannot be recorded at this time.';if(CONSENT_VERSION&&CONSENT_TEXT)$('profileConsentStatus').textContent='Please review the participant information below.';page('profile');return}
   page('app');reset();
 }
 
