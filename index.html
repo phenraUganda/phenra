@@ -115,6 +115,7 @@ html{width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{font-si
 </header>
 
 <main>
+  <section class="panel" id="startupStatus" role="status"><h2>Clinician access</h2><p id="startupMessage">Connecting to PHENRA…</p><button type="button" onclick="location.reload()">Retry connection</button></section>
   <div aria-live="polite" id="notice" role="status"></div>
 
   <section class="panel" hidden id="config">
@@ -397,7 +398,16 @@ html{width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{font-si
 <footer>African Rare Disease Research Centre · Investigational use only · v0.4<br>Helpline: <a href="tel:+256200993232" style="color:inherit;text-decoration:underline">+256 200 993 232</a></footer>
 
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+let createClient;
+async function loadClient(){
+  for(const src of ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','https://esm.sh/@supabase/supabase-js@2']){
+    try{
+      const mod=await Promise.race([import(src),new Promise((_,reject)=>setTimeout(()=>reject(Error('Connection timed out')),8000))]);
+      if(typeof mod.createClient==='function')return mod.createClient;
+    }catch(e){console.warn('PHENRA library load:',e);}
+  }
+  throw Error('Unable to load the authentication service. Check your internet connection and retry.');
+}
 
 const URL='https://yftzpnronkjfwoeaycjc.supabase.co';
 const PUBLIC_KEY='sb_publishable_moQHE8yG3Mlk6CDL0vXc4Q_oUJZz-gp';
@@ -877,7 +887,15 @@ $('historyButton').onclick=()=>run(async()=>{
   target.append(table);
 });
 
-if(PUBLIC_KEY)run(()=>connect(PUBLIC_KEY));
+if(PUBLIC_KEY)(async()=>{
+  try{
+    createClient=await loadClient();
+    await connect(PUBLIC_KEY);
+    $('startupStatus').hidden=true;
+  }catch(e){
+    $('startupMessage').textContent=e.message||'Unable to connect. Please retry.';
+  }
+})();
 else{page('auth');$('authForm').querySelectorAll('input,button').forEach(e=>e.disabled=true);notice('Clinical access is not yet configured. Contact the administrator.');}
 </script>
 <script>if('serviceWorker' in navigator && window.isSecureContext){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('PHENRA service worker:',e)));}</script>
