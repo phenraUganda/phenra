@@ -71,17 +71,32 @@ td,th{text-align:left;padding:10px;border-bottom:1px solid #dbe3e8}
 .auto-badge{font-size:10.5px;background:#12675e;color:#fff;padding:2px 7px;border-radius:4px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
 select option:disabled{color:#9fb0b8;background:#f5f7f8}
 .option-muted-hint{font-size:11.5px;color:#627580;margin-top:3px}
-.shortcut-bar{font-size:11.5px;color:#526671;background:#f7fafb;border:1px solid #e2eaee;border-radius:5px;padding:6px 10px;margin-bottom:10px}
 .report-context{white-space:pre-wrap;font-size:13px;color:#43525b}
 #nextCase{margin-top:10px;width:100%}
 @media(max-width:1100px){.workspace{grid-template-columns:1fr 1.3fr}.workspace>.panel:last-child{grid-column:1/-1}}
 @media(max-width:720px){.workspace{grid-template-columns:1fr}.workspace>.panel:last-child{grid-column:auto}.question{grid-template-columns:1fr}.question .choices label{flex:1;min-height:42px}}
-@media print{header,footer,.toolbar,#notice,#postForm,#printReport,#nextCase,.decoder-box,.shortcut-bar{display:none!important}.workspace{display:block}.workspace>.panel:not(:last-child){display:none}.report-context{color:#111}}
+@media print{header,footer,.toolbar,#notice,#postForm,#printReport,#nextCase,.decoder-box{display:none!important}.workspace{display:block}.workspace>.panel:not(:last-child){display:none}.report-context{color:#111}}
+
+/* Responsive clinical workflow; highlight only an enabled, valid next action. */
+@media screen {
+.workspace > .panel{min-width:0;overflow-wrap:anywhere}
+#preForm:valid #preFields:not(:disabled) button.primary,
+#scoreForm:valid #scoreFields:not(:disabled) button.primary,
+#postForm:valid #postFields:not(:disabled) button.primary,
+#nextCase:not([hidden]):not(:disabled){box-shadow:0 0 0 3px rgba(18,103,94,.14),0 3px 12px rgba(18,103,94,.24)}
+}
+@media screen and (max-width:900px), screen and (pointer:coarse) and (max-width:1100px){
+body{font-size:16px} header{padding:16px;gap:8px} main{padding:12px} .workspace{grid-template-columns:minmax(0,1fr);gap:12px}.workspace>.panel:last-child{grid-column:auto}
+.panel{padding:14px} .question{grid-template-columns:minmax(0,1fr);font-size:15px;gap:8px;padding:12px 0}.question .choices label{flex:1;min-height:44px;font-size:14px}
+.choices{flex-wrap:wrap}.toolbar{gap:8px}.toolbar button{flex:1 1 auto}button{min-height:44px}button.mini{font-size:13px;min-height:44px}
+input:not([type=radio]):not([type=checkbox]),select,textarea{font-size:16px;min-height:44px;min-width:0}label.field{min-width:0}label.field>span{font-size:14px}.infection-list{grid-template-columns:minmax(0,1fr)}.infection-list label{min-height:44px;font-size:14px}.muted{font-size:14px}#notice{position:static} .report-context{overflow-wrap:anywhere}
+}
 </style>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#123748">
 <link rel="apple-touch-icon" href="./zebra-192.png">
-<script defer src="./install.js"></script>
+<link rel="icon" href="./zebra-192.png" type="image/png">
+<script src="./install.js" defer></script>
 </head>
 <body>
 <header>
@@ -123,10 +138,10 @@ select option:disabled{color:#9fb0b8;background:#f5f7f8}
       <label class="field"><span>Profession / professional designation</span><input autocomplete="organization-title" id="designation" maxlength="100" minlength="2" required/></label>
       <hr/>
       <h3>Research participation</h3>
-      <p id="profileConsentStatus" class="muted">Research participation is not currently open. You may register to access the fictional demonstration.</p>
+      <p id="profileConsentStatus" class="muted">Research participation is not currently open. You may register to access the clinical demonstration.</p>
       <div id="profileConsentArea">
         <p id="profileConsentText" style="white-space:pre-wrap"></p>
-        <label style="display:flex;align-items:flex-start;gap:8px"><input id="profileConsentCheck" type="checkbox" disabled/> <span>I have read and understood the participant information and voluntarily consent to participate in the PHENRA research programme.</span></label>
+        <label style="display:flex;align-items:flex-start;gap:8px"><input id="profileConsentCheck" type="checkbox" disabled/> <span>I have read the participant information and voluntarily agree to participate in this research.</span></label>
         <p class="muted">Participation is optional. You may continue without consenting.</p>
       </div>
       <button class="primary">Continue</button>
@@ -135,9 +150,9 @@ select option:disabled{color:#9fb0b8;background:#f5f7f8}
 
   <section class="panel" hidden id="consent">
     <h2>Research participation</h2>
-    <p id="consentText" style="white-space:pre-wrap"></p>
+    <p id="consentText"></p>
     <form id="consentForm">
-      <label><input required type="checkbox"/> I have read and understood the participant information and voluntarily consent to participate in the PHENRA research programme.</label>
+      <label><input required type="checkbox"/> I have read the approved information and agree to participate.</label>
       <div class="toolbar">
         <button class="primary">Accept and continue</button>
         <button id="cancelConsent" type="button">Return</button>
@@ -166,7 +181,7 @@ select option:disabled{color:#9fb0b8;background:#f5f7f8}
             <label class="field">
               <span>Case source</span>
               <select id="source">
-                <option value="synthetic">Fictional case</option>
+                <option value="synthetic">Simulated clinical case</option>
                 <option disabled value="patient_derived">Patient-derived (not enabled)</option>
               </select>
             </label>
@@ -266,14 +281,14 @@ select option:disabled{color:#9fb0b8;background:#f5f7f8}
 
           <fieldset id="preFields">
             <hr/>
-            <b>Initial clinical judgement</b>
+            <b>Initial clinical assessment</b>
             <p style="margin:4px 0 8px">Further rare-disease evaluation warranted?</p>
             <div class="choices" style="gap:16px">
               <label style="cursor:pointer"><input name="pre" required type="radio" value="yes"/> Yes</label>
               <label style="cursor:pointer"><input name="pre" required type="radio" value="no"/> No</label>
             </div>
             <div class="toolbar">
-              <button class="primary">Record initial judgement</button>
+              <button class="primary">Confirm initial clinical assessment</button>
             </div>
           </fieldset>
         </form>
@@ -284,9 +299,7 @@ select option:disabled{color:#9fb0b8;background:#f5f7f8}
         <h3>02 · Phenotype assessment</h3>
         <form id="scoreForm">
           <fieldset disabled id="scoreFields">
-            <div class="shortcut-bar">
-              <b>Keyboard shortcuts:</b> Select a question and press Y (Yes), N (No) or U (Unknown). Record Unknown only when information is unavailable.
-            </div>
+
 
             <label class="field">
               <span>Clinical phenotype category <span class="auto-badge" id="gatewayModeBadge">Select</span></span>
@@ -384,8 +397,8 @@ import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 
 const URL='https://yftzpnronkjfwoeaycjc.supabase.co';
 const PUBLIC_KEY='sb_publishable_moQHE8yG3Mlk6CDL0vXc4Q_oUJZz-gp';
-const CONSENT_VERSION='PHENRA-CONSENT-v1.0';
-const CONSENT_TEXT="PHENRA (Phenotype-based Rare-disease Assessment) is a structured clinical decision-support instrument developed by the African Rare Disease Research Centre (ARRC) to support recognition of clinical patterns suggestive of rare diseases and inform further diagnostic evaluation.\n\nThe research programme evaluates PHENRA's clinical utility through structured fictional case assessments across healthcare settings.\n\n• Participation in the PHENRA research programme is voluntary.\n• PHENRA is a clinical decision-support instrument under evaluation, designed to complement professional clinical judgement and inform further diagnostic evaluation.\n• Professional profile information, structured assessment responses and clinical decisions before and after PHENRA assessment may be collected to support the research.\n• Please use fictional cases only and avoid entering patient-identifying information.\n• Research findings may be shared through scientific publications and presentations in aggregate or de-identified form.\n• Participants are free to discontinue their involvement at any time.\n\nResearch enquiries: phenra@africanraredisease.org | +256 200 993 232";
+const CONSENT_VERSION='';
+const CONSENT_TEXT='';
 
 const $=id=>document.getElementById(id);
 const show=(id,v=true)=>$(id).hidden=!v;
@@ -394,7 +407,6 @@ const val=id=>$(id).value;
 const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value;
 const infections=()=>[...document.querySelectorAll('.infect:checked')].map(e=>e.value);
 
-let enrolmentOpen=false;
 let db,session,caseId=null,requestId=null,demoMode=false,busy=false;
 let manualGatewayOverride=false, latestSuggestedFlags={};
 
@@ -540,7 +552,6 @@ for(const [group,ids] of groups){
     const q=qs.find(x=>x[0]===id)[1];
     const d=document.createElement('div');
     d.className='question';
-    d.tabIndex=0;
     d.dataset.qid=id;
     d.textContent=q;
     const r=document.createElement('div');
@@ -551,22 +562,6 @@ for(const [group,ids] of groups){
       l.append(i,' '+t);r.append(l);
     }
     d.append(r);
-    d.addEventListener('keydown',e=>{
-      if($('scoreFields').disabled)return;
-      const map={y:'1',n:'0',u:'u'};
-      const targetVal=map[e.key.toLowerCase()];
-      if(targetVal){
-        const inp=d.querySelector(`input[value="${targetVal}"]`);
-        if(inp){
-          e.preventDefault();
-          inp.checked=true;
-          inp.dispatchEvent(new Event('change',{bubbles:true}));
-          const allRows=[...document.querySelectorAll('.question')];
-          const idx=allRows.indexOf(d);
-          if(idx>=0 && idx+1<allRows.length) allRows[idx+1].focus();
-        }
-      }
-    });
     $('questions').append(d);
   }
 }
@@ -713,15 +708,8 @@ async function route(){
   session=data.user;show('logout');$('identity').textContent='Clinical research · v0.4';
   const p=await db.from('clinician_profiles').select('clinician_id').eq('clinician_id',session.id).maybeSingle();
   if(p.error)throw p.error;
-  const availability=await db.rpc('phenra_consent_open',{p_version:CONSENT_VERSION});
-  enrolmentOpen=!availability.error&&availability.data===true;
-  if(!p.data){show('profileConsentArea');$('profileConsentCheck').checked=false;$('profileConsentCheck').disabled=!enrolmentOpen;$('profileConsentText').textContent=CONSENT_TEXT||'Approved participant information is not yet available. Consent cannot be recorded at this time.';$('profileConsentStatus').textContent=enrolmentOpen?'Please review the participant information below.':'Research enrolment is not currently open. You may register to access the fictional demonstration.';page('profile');return}
+  if(!p.data){show('profileConsentArea');$('profileConsentCheck').checked=false;$('profileConsentCheck').disabled=!(CONSENT_VERSION&&CONSENT_TEXT);$('profileConsentText').textContent=CONSENT_TEXT||'Approved participant information is not yet available. Consent cannot be recorded at this time.';if(CONSENT_VERSION&&CONSENT_TEXT)$('profileConsentStatus').textContent='Please review the participant information below.';page('profile');return}
   page('app');reset();
-}
-
-async function recordConsent(){
- const {error}=await db.rpc('phenra_enrol_with_consent',{p_version:CONSENT_VERSION,p_accepted:true});
- if(error)throw error;
 }
 
 async function connect(k){
@@ -749,18 +737,18 @@ $('profileForm').onsubmit=e=>{
   run(async()=>{
     const {error}=await db.rpc('register_research_profile',{p_country:val('country').trim(),p_designation:val('designation').trim(),p_years:null});
     if(error)throw error;
-    if(CONSENT_VERSION&&CONSENT_TEXT&&$('profileConsentCheck').checked){try{await recordConsent();}catch(e){await route();notice('Profile registered. Research consent was not recorded: '+e.message);return;}}
+    if(CONSENT_VERSION&&CONSENT_TEXT&&$('profileConsentCheck').checked){try{await api('consent',{accepted:true,consentVersion:CONSENT_VERSION});}catch(e){await route();notice('Profile registered. Research consent was not recorded: '+e.message);return;}}
     await route();
   });
 };
 $('logout').onclick=()=>run(async()=>{const {error}=await db.auth.signOut();if(error)throw error;session=null;$('identity').textContent='';$('profileForm').reset();reset();await route()});
 $('newCase').onclick=()=>{if(busy)return;if(caseId&&!confirm('Start a new assessment? Unsaved responses will be lost.'))return;reset();notice('')};
 $('consentButton').onclick=()=>{
-  if(!enrolmentOpen){notice('Research participation is not currently open. You may access the fictional demonstration.');return}
-  $('consentForm').reset();$('consentText').textContent=CONSENT_TEXT;page('consent');
+  if(!CONSENT_VERSION||!CONSENT_TEXT){notice('Research participation is not currently open. You may access the clinical demonstration.');return}
+  $('consentText').textContent=CONSENT_TEXT;page('consent');
 };
 $('cancelConsent').onclick=()=>page('app');
-$('consentForm').onsubmit=e=>{e.preventDefault();run(async()=>{await recordConsent();page('app');notice('Consent recorded.')})};
+$('consentForm').onsubmit=e=>{e.preventDefault();run(async()=>{await api('consent',{accepted:true,consentVersion:CONSENT_VERSION});page('app');notice('Consent recorded.')})};
 
 $('preForm').onsubmit=e=>{
   e.preventDefault();
@@ -768,17 +756,22 @@ $('preForm').onsubmit=e=>{
     const r=await api('pre',{requestId,caseSource:val('source'),ageGroup:val('age'),sex:val('sex'),deidentified:$('deidentified').checked,pre:radio('pre')});
     caseId=r.caseId;
     $('preFields').disabled=true;$('contextFields').disabled=true;$('scoreFields').disabled=false;
-    $('preStatus').textContent='Initial clinical judgement recorded.';
+    $('preStatus').textContent='Initial clinical assessment recorded.';
     decodePhenotype();
+    revealStage($('scoreForm'));
   });
 };
 
+function revealStage(el){
+  if(!el||!matchMedia('(max-width:900px), (pointer:coarse) and (max-width:1100px)').matches)return;
+  requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight-100)el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
+}
 function hydrate(i){document.querySelectorAll('.infect').forEach(e=>e.checked=i.infections.includes(e.value));for(const k of ['chronic','explains','independent','gateway','systems','hcp'])$(k).value=i[k];for(const [id,v] of Object.entries(i.answers)){const el=document.querySelector(`input[name="${id}"][value="${v}"]`);if(el)el.checked=true}manualGatewayOverride=true;$('gatewayModeBadge').textContent='Recorded';syncExplanatoryGateOptions();}
 function render(r){
   $('applyDecodedHints').disabled=true;
   for(const el of $('clinicalGate').querySelectorAll('input,select'))el.disabled=true;
   progress();
-  $('reportContext').textContent='Case: '+(caseId||'Fictional demonstration')+'\nAge group: '+val('age')+' · Sex: '+val('sex')+'\n'+($('phenotype').value?'Clinical notes (local only): '+$('phenotype').value:'');
+  $('reportContext').textContent='Case: '+(caseId||'Clinical demonstration')+'\nAge group: '+val('age')+' · Sex: '+val('sex')+'\n'+($('phenotype').value?'Clinical notes (local only): '+$('phenotype').value:'');
   $('signal').className='signal '+({'HIGH':'high','VERY HIGH':'veryhigh','MODERATE':'moderate','LOW':'low','NOT CLASSIFIED':'review'}[r.level]||'');
   for(const id of ['level','status','gate','action','discord'])$(id).textContent=r[id]||'';
   $('flags').replaceChildren();
@@ -797,7 +790,7 @@ function render(r){
 $('scoreForm').onsubmit=e=>{
   e.preventDefault();
   run(async()=>{
-    if(!caseId)throw Error('Record the initial clinical judgement first.');
+    if(!caseId)throw Error('Record the initial clinical assessment first.');
     const known=infections().length||val('chronic');
     const inputs={
       infections:infections(),
@@ -809,7 +802,7 @@ $('scoreForm').onsubmit=e=>{
       hcp:Number(val('hcp')),
       answers:Object.fromEntries(qs.map(([id])=>[id,radio(id)]))
     };
-    const result=await api('assess',{caseId,inputs});if(result.inputs)hydrate(result.inputs);render(result);
+    const result=await api('assess',{caseId,inputs});if(result.inputs)hydrate(result.inputs);render(result);revealStage($('signal'));
   });
 };
 
@@ -819,16 +812,16 @@ $('postForm').onsubmit=e=>{
     await api('post',{caseId,post:radio('post')});
     $('postFields').disabled=true;
     $('postStatus').textContent='Assessment completed.';
-    show('nextCase');
+    show('nextCase');revealStage($('nextCase'));
   });
 };
 
-$('nextCase').onclick=()=>{if(busy)return;reset();notice('')};
+$('nextCase').onclick=()=>{if(busy)return;reset();notice('');revealStage($('preForm'))};
 
 $('demo').onclick=()=>run(async()=>{
   if(caseId&&!confirm('Leave current assessment? Unsaved responses will be lost.'))return;
   const d=await api('demo');reset();demoMode=true;
-  $('vignette').textContent='Fictional demonstration';
+  $('vignette').textContent='Clinical demonstration';
   $('phenotype').value=d.vignetteText;
   $('source').value='synthetic';$('age').value='adult';$('sex').value='unknown';
   $('preFields').disabled=true;$('contextFields').disabled=true;
@@ -883,10 +876,6 @@ $('historyButton').onclick=()=>run(async()=>{
 if(PUBLIC_KEY)run(()=>connect(PUBLIC_KEY));
 else{page('auth');$('authForm').querySelectorAll('input,button').forEach(e=>e.disabled=true);notice('Clinical access is not yet configured. Contact the administrator.');}
 </script>
-<script>
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn));
-}
-</script>
+<script>if('serviceWorker' in navigator && window.isSecureContext){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('PHENRA service worker:',e)));}</script>
 </body>
 </html>
